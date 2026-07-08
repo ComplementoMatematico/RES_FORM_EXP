@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respuestas EID — Matemática Aplicada a la Salud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2f4f3;
+    --paper-2:#e9ece9;
+    --ink:#1c2420;
+    --ink-soft:#565f5a;
+    --line:#cdd3ce;
+    --card:#ffffff;
+
+    --onco:#b3402f;
+    --onco-soft:#f4e4e0;
+    --epi:#256b73;
+    --epi-soft:#dfeceb;
+    --bio:#4b7a3f;
+    --bio-soft:#e5eee0;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+
+  ::selection{background:#1c2420; color:#f2f4f3;}
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:56px 24px 100px;
+  }
+
+  header.masthead{
+    margin-bottom:48px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:28px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-optical-sizing:auto;
+    font-size:clamp(32px, 5vw, 48px);
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+
+  header.masthead p{
+    max-width:56ch;
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0;
+  }
+
+  .meta-row{
+    display:flex;
+    gap:28px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .meta-item{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .meta-item b{
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  /* group block */
+  .group{
+    margin-bottom:20px;
+    border:1.5px solid var(--ink);
+    background:var(--card);
+  }
+
+  .group-header{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:20px 22px;
+    cursor:pointer;
+    user-select:none;
+    background:var(--card);
+    transition:background .15s ease;
+  }
+  .group-header:hover{ background:var(--paper-2); }
+
+  .group-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    color:#fff;
+  }
+  .group[data-grupo="Oncología"] .group-num{ background:var(--onco); }
+  .group[data-grupo="Epidemiología"] .group-num{ background:var(--epi); }
+  .group[data-grupo="Biotecnología"] .group-num{ background:var(--bio); }
+
+  .group-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    flex-grow:1;
+  }
+
+  .group-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  .chevron{
+    width:11px; height:11px;
+    border-right:2px solid var(--ink);
+    border-bottom:2px solid var(--ink);
+    transform:rotate(45deg);
+    transition:transform .2s ease;
+    flex-shrink:0;
+  }
+  .group.open .chevron{ transform:rotate(-135deg); }
+
+  .group-body{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .3s ease;
+    border-top:0px solid var(--line);
+  }
+  .group.open .group-body{
+    grid-template-rows:1fr;
+    border-top:1px solid var(--line);
+  }
+  .group-body-inner{
+    overflow:hidden;
+    min-height:0;
+  }
+
+  .person-list{ padding:6px 0; }
+
+  /* person row */
+  .person{
+    border-bottom:1px solid var(--line);
+  }
+  .person:last-child{ border-bottom:none; }
+
+  .person-header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 22px 14px 60px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .person-header:hover .person-name{ text-decoration-color:currentColor; }
+
+  .person-dot{
+    width:7px;height:7px;border-radius:50%;
+    flex-shrink:0;
+  }
+  .group[data-grupo="Oncología"] .person-dot{ background:var(--onco); }
+  .group[data-grupo="Epidemiología"] .person-dot{ background:var(--epi); }
+  .group[data-grupo="Biotecnología"] .person-dot{ background:var(--bio); }
+
+  .person-name{
+    font-weight:600;
+    font-size:15px;
+    text-decoration:underline;
+    text-decoration-color:transparent;
+    text-underline-offset:3px;
+    transition:text-decoration-color .15s ease;
+    flex-grow:1;
+  }
+
+  .person-inst{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:right;
+    flex-shrink:0;
+  }
+
+  .person-score{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:20px;
+    flex-shrink:0;
+  }
+  .group[data-grupo="Oncología"] .person-score{ background:var(--onco-soft); color:var(--onco); }
+  .group[data-grupo="Epidemiología"] .person-score{ background:var(--epi-soft); color:var(--epi); }
+  .group[data-grupo="Biotecnología"] .person-score{ background:var(--bio-soft); color:var(--bio); }
+
+  .person-detail{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .3s ease;
+    background:var(--paper-2);
+  }
+  .person.open .person-detail{
+    grid-template-rows:1fr;
+    border-top:1px solid var(--line);
+  }
+
+  .detail-inner{
+    overflow:hidden;
+    min-height:0;
+    padding:18px 22px 22px 60px;
+    display:grid;
+    gap:14px;
+    align-content:start;
+  }
+
+  .field-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .field-value{
+    font-size:14.5px;
+    color:var(--ink);
+    white-space:pre-wrap;
+  }
+  .field-value:empty::after,
+  .field-value.is-empty::after{
+    content:"— sin respuesta —";
+    color:#9aa39d;
+    font-style:italic;
+  }
+
+  .field-meta{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    padding-bottom:4px;
+    border-bottom:1px dashed var(--line);
+    margin-bottom:4px;
+  }
+  .field-meta span b{ color:var(--ink); font-weight:600; }
+
+  .empty-note{
+    padding:20px 22px 20px 60px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    font-style:italic;
+  }
+
+  footer{
+    margin-top:44px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  @media (max-width:600px){
+    .wrap{ padding:36px 16px 80px; }
+    .group-header{ padding:16px; gap:12px; }
+    .group-title{ font-size:18px; }
+    .person-header{ padding:12px 16px 12px 40px; flex-wrap:wrap; }
+    .person-inst{ display:none; }
+    .detail-inner{ padding:16px 16px 20px 40px; }
+    .empty-note{ padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Encuentro de Inducción Disciplinar &middot; Matemática aplicada a la salud</div>
+    <h1>Respuestas de participantes</h1>
+    <p>Registro de retroalimentación por espacio asignado. Selecciona un grupo y luego un nombre para ver el detalle de sus respuestas.</p>
+    <div class="meta-row" id="metaRow"></div>
+  </header>
+
+  <div id="groups"></div>
+
+  <footer>Generado a partir de las respuestas del formulario &middot; <span id="totalCount"></span> registros</footer>
+
+</div>
+
+<script>
+</script>
+<script>
+const RESPONSES = [{"timestamp": "7/07/2026 10:50:53", "nombre": "carlos", "correo": "carlos123@gmail.com", "institucion": "dinabec college", "grupo": "Biotecnología", "atencion": "me llamo la atención como usar las ecuaciones diferenciales en distintos ambitos", "aprendizajes": "constanteecuaciones diferencialestasa de cambio", "dificultades": "ninguna", "mejora": "ninguna lo hicieron bien y estuvo bueno", "interes": "sii, ya que me encanta la matemáticas y estar en estas instancias es algo nuevo", "calificacion": "7"}, {"timestamp": "7/07/2026 10:51:27", "nombre": "Marcelino Álvarez", "correo": "kapoalvarez@gmail.com", "institucion": "Dinabec college", "grupo": "Biotecnología", "atencion": "Lo didáctico de la guía digital", "aprendizajes": "- Que la matemática está en todo- lo útil y necesario de hacer estos modelos", "dificultades": "Muy bien presentado, ningún problema con la compresión y la realización de las actividades.", "mejora": "Acceso a café para que el espacio se favorezca la participación más llevadera", "interes": "Si , ya que es muy útil sobre todo para los estudiantes de enseñanza media", "calificacion": "7"}, {"timestamp": "7/07/2026 10:52:06", "nombre": "Anyela Delia Pérez Saavedra", "correo": "anyelaperezsaavedra@gmail.com", "institucion": "Liceo Puente Ñuble", "grupo": "Biotecnología", "atencion": "Como la matemática es aplicable a muchas ciencias y le da solución a problemas de la vida cotidiana.", "aprendizajes": "1. Cómo se puede estudiar tasas de cambios de 2 variables2. El comportamiento de", "dificultades": "No recordabas el concepto", "mejora": "Tal vez explicar o hacer una clase previa del contenido", "interes": "Si, fue de gran aprendí", "calificacion": "7"}, {"timestamp": "7/07/2026 10:52:16", "nombre": "Valentina Paz Fuentes Contreras", "correo": "lvssalex@gmail.com", "institucion": "Dinabec College", "grupo": "Biotecnología", "atencion": "Cómo una fórmula sirve para modelar el posible resultado de una situación.", "aprendizajes": "Tasa de cambio, ecuaciones diferenciales, como se modelan estas ecuaciones.", "dificultades": "No, la verdad es que fue sencillo entender la mayoría. Solo hubo una pregunta en la que no pude interpretar el gráfico correctamente.", "mejora": "Explicar mejor las variables.", "interes": "Sí, porque me interesa aprender.", "calificacion": "6"}, {"timestamp": "7/07/2026 10:53:04", "nombre": "Ignacio Sebastián Villarroel Acevedo", "correo": "villarroelignacio891@gmail.com", "institucion": "Colegio Chillan", "grupo": "Biotecnología", "atencion": "La complejidad de las ecuaciones.", "aprendizajes": "1. Que es una ecuación diferencial.2.  Que son los biocombustibles.3. Que aún me falta mucho por aprender.", "dificultades": "Si", "mejora": "No sé, más interacción entre participantes", "interes": "Si, para conocer más sobre matemáticas.", "calificacion": "6"}, {"timestamp": "7/07/2026 10:53:17", "nombre": "Benjamín Ortiz", "correo": "benja.tae.jgk@gmail.com", "institucion": "Colegio Chillán", "grupo": "Epidemiología", "atencion": "La epidemiología", "aprendizajes": "Tasa de cambio, el modelo SIR y graficarlo", "dificultades": "De repente me perdía por no prestar atención. Pero dentro de todo pude entender algo.", "mejora": "No se", "interes": "Si, me gustaría poder escuchar más y poder conocer/aprender de cosas nuevas", "calificacion": "7"}, {"timestamp": "7/07/2026 10:53:17", "nombre": "Sofía Sarai urriaga figueroa", "correo": "sofia.urriaga@liceotecnicopuentenuble.cl", "institucion": "Liceo técnico puente Ñuble", "grupo": "Biotecnología", "atencion": "Lo interesante y como ayuda a analizar estos", "aprendizajes": "Cómo se denominan las variablesComo analizarY qué es de gran utilidad", "dificultades": "No", "mejora": "Sería bueno explicar nociones", "interes": "Si, fue de gran aprendizaje", "calificacion": "7"}, {"timestamp": "7/07/2026 10:53:23", "nombre": "Martin Fuentes", "correo": "martinfuentesortega3@gmail.com", "institucion": "Liceo bicentenario de excelencia técnico  puente Ñuble", "grupo": "Biotecnología", "atencion": "Los gráficos y aprender a leer una ecuación", "aprendizajes": "•Leer una ecuación de manera correcta.•Identificar variables que no conocía hasta el momento.• Más información sobre las microalgas y los biocombustibles.", "dificultades": "No, ninguna", "mejora": "Ninguna", "interes": "Si, me gustó y llamó mucho la atención", "calificacion": "7"}, {"timestamp": "7/07/2026 10:53:30", "nombre": "Nailibeth Zapata", "correo": "zapatanailibeth@gmail.com", "institucion": "Liceo técnico Puente Ñuble", "grupo": "Epidemiología", "atencion": "el modelo SIR", "aprendizajes": "laa variables y como su alteración modifica todo un modelo", "dificultades": "si presente", "mejora": "ninguno", "interes": "si, me parece interesante", "calificacion": "6"}, {"timestamp": "7/07/2026 10:53:53", "nombre": "Nicolás Ernesto Pérez Pedrol", "correo": "nicolas.nperezpedrol@gmail.com", "institucion": "Dinabec College", "grupo": "Epidemiología", "atencion": "Las formulas y el poder expandir más la investigación de casos, conllevando así mayor cantidad de cálculos.", "aprendizajes": "LímitesDerivadasModelo SIR", "dificultades": ".", "mejora": "Todo excelente, me encantó.", "interes": "Si, porque le interesa este área.", "calificacion": "7"}, {"timestamp": "7/07/2026 10:54:06", "nombre": "Ricardo", "correo": "profesor.ricardovaldebenito@gmail.com", "institucion": "Ubb", "grupo": "Biotecnología", "atencion": "La aplicación de conceptos matemáticos en la ciencia actual y del futuro.", "aprendizajes": "Que el comportamiento de la biomasa se puede modelar.Conocer modelos complejos de fotobioreactor.Comprender las variables de un fotobioreactor.", "dificultades": "Ninguna", "mejora": "Más tiempo", "interes": "Para poder aplicarlo en proyectos estudiantiles simples.", "calificacion": "7"}, {"timestamp": "7/07/2026 10:54:12", "nombre": "Benjamin Alonso Guzman Sepulveda", "correo": "g.benjamin1876@dinabeccollege.cl", "institucion": "Dinabec college", "grupo": "Biotecnología", "atencion": "Me llamo la atención la introducción a las ecuaciones diferenciales, y la conexión entre el marco de ecuaciones diferenciales y derivadas.", "aprendizajes": "Aprendi la definición de ecuación diferencial, que son las microalgas y que es un fotobiorreactor", "dificultades": "A excepción de la pregunta 2 la cual no comprendi bien producto de un error en mi comprensión lectora, fui capaz de comprender todo de manera sencilla.", "mejora": "Recomendaria definir en el inicio del espacio los conceptos claves a tratar durante la experiencia, tales como; ecuaciones diferenciales, derivadas o integrales. Esto nos da un acercamiento a los temas tratados. Y no corta el hilo de la presentación presentando conceptos.", "interes": "Si me gustaria participar, puesto que son experiencias nuevas y entretenidas.", "calificacion": "7"}, {"timestamp": "7/07/2026 10:54:43", "nombre": "Héctor Alonso Labra Sanhueza", "correo": "hectorkabra2010@gmail.com", "institucion": "Liceo Tecnico Puente Ñuble", "grupo": "Epidemiología", "atencion": "La participacion de los profesores en la interaccion con estudiantes tanto como en objetos para ejemplificar", "aprendizajes": "Funciones derivadasVariables de las ecuaciones diferencialesSituaciones en la que se usa", "dificultades": "No, fue entretenido y la clase fue bastante fluida", "mejora": "Entregar unas bases para entender mejor cada paso", "interes": "Si, es de temas que almenos para mi son interesantes y de utilidad", "calificacion": "7"}, {"timestamp": "7/07/2026 10:54:44", "nombre": "Alonso Ignacio Leiva Morales", "correo": "l.alonso9488@dinabeccollege.cl", "institucion": "DINABEC COLLEGE", "grupo": "Epidemiología", "atencion": "Lo que más me llamo la atención fue lo facil que se podría integrar a una clase de enseñanza básica con el diagrama de pelotas de ping pong y cajas", "aprendizajes": "Concepto de DerivadaConcepto de epidemiologíaQue pasa al cambiar valores de un grafico de F diferencial", "dificultades": "No tuve ninguna dificultad ya que todo fue sencillo de comprender inclusive para alguien que no sabe nada de matemáticas", "mejora": "no se me ocurre nada, las sillas quizás?", "interes": "Si, ya que me parece una instancia enriquecedora", "calificacion": "7"}, {"timestamp": "7/07/2026 10:55:24", "nombre": "Joaquín García", "correo": "joaco272009@gmail.com", "institucion": "Dinabec college", "grupo": "Epidemiología", "atencion": "Uno de los profesores en formación (Víctor )supo retener muy bien la información a la vez que constante retroalimentación por lo que mis felicidades a el y en general a todos el equipo ya que supieron como reducir un término complejo a algo más simple para estudiantes de enseñanza media", "aprendizajes": "Dt significa derivada en base al tiempoLa Epidemiología es predecibleUn modelo es en base a ecuaciones diferenciales", "dificultades": "No, para nada fue una actividad muy buena", "mejora": "No se me ocurre una buena recomendación", "interes": "Si ya que son instancias muy interactivas a la vez que enseñan muy bien", "calificacion": "7"}, {"timestamp": "7/07/2026 10:55:31", "nombre": "Dámaris Figueroa Coz", "correo": "damaris.figueroa@liceotecnicopuentenuble.cl", "institucion": "Liceo bicentenario de excelencia técnico Puente ñuble", "grupo": "Biotecnología", "atencion": "Los biorreactotes y como lo usan en España", "aprendizajes": "Nos ayuda a controlar derivadas para mejorarAnalizar y a encontrar las variables", "dificultades": "Si ya que no conocía algunos conceptos", "mejora": "Se podría explicar conceptos claves", "interes": "Si ya que es bastante interesante donde la matemática puede llegar en la vida real", "calificacion": "6"}, {"timestamp": "7/07/2026 10:55:54", "nombre": "Javier Leiva parra", "correo": "javier.leiva@liceotecnicopuentenuble.cl", "institucion": "Liceo técnico puente Ñuble", "grupo": "Epidemiología", "atencion": "Lo que más me llamó la atención fue aprender acerca de las ecuaciones derivadas y como se puede aplicar en la vida real", "aprendizajes": "Aplicar la ecuación SIRA identificar el gráficoComo se utiliza en la vida cotidiana", "dificultades": "Es un poco difícil de comprender pero gracias a los profesores se me hizo más fácil aprender acerca de esta materia muy interesante", "mejora": "Yo encuentro que estuvo muy bien nada que decir", "interes": "Prefiero poner atención", "calificacion": "7"}, {"timestamp": "7/07/2026 10:57:18", "nombre": "Santiago Valdebenito", "correo": "v.santiago2627@dinabeccollege.cl", "institucion": "dinabec college", "grupo": "Biotecnología", "atencion": "Las microalgas y sus usos en varias industrias y para producir oxígeno.", "aprendizajes": "Relacion de cambioEl uso de ecuaciónes diferenciales para gráficar variables", "dificultades": "Un poco con la interpretación de los gráficos.", "mejora": "Me gustaría que hubieran hecho mas problemas que resolver.", "interes": "Si por que para mi estuvo entrenenido y aprendi cosas nuevas, en este caso fue de las variantes en la producción de microalgas y me gusto.", "calificacion": "7"}, {"timestamp": "7/07/2026 10:57:31", "nombre": "Williams leonardo", "correo": "william.vasquez@liceotecnicopuentenuble.cl", "institucion": "Liceo técnico Puente ñuble", "grupo": "Epidemiología", "atencion": "Sobre cómo podemos relacionar las ecuaciones diferenciales en la vida cotidiana de una manera mas fácil de entender", "aprendizajes": "Sobre las ecuaciones diferenciales las variables sobre un virus, las pendientes y su derivada", "dificultades": "Me quedo claro cómo podemos relacionar más fácilmente las ecuaciones diferenciales", "mejora": "Poder resolver algún problema", "interes": "Si", "calificacion": "7"}, {"timestamp": "7/07/2026 10:57:36", "nombre": "Pedro Riquelme", "correo": "r.pedro6654@dinabeccollege.cl", "institucion": "Dinabec College", "grupo": "Biotecnología", "atencion": "El modelo SIR", "aprendizajes": "1-Aplicacion de derivadas en epidemias2-Que son las derivadas3-Caracteristicad de funciones y derivadas", "dificultades": "No", "mejora": "Hacerlo un poco más dinámico", "interes": "Si, porque me parece una buena ocasión para aprender de manera más interactiva.", "calificacion": "6"}, {"timestamp": "7/07/2026 10:57:39", "nombre": "Mateo Metido", "correo": "mateomeri912@gmail.com", "institucion": "Dinabeccollege", "grupo": "Biotecnología", "atencion": "El tema en el cual nos explicaron las ecuaciones diferenciales", "aprendizajes": "Que la vemos en todos ladosPodemos explicar cosas que no imaginamos con la matemáticaY que es una ecuación diferencial.", "dificultades": "La verdad no solo en la pregunta 2 parte 3 por una confusa comprencion", "mejora": "Comprencion lectora y no respo der tan apresurado.", "interes": "La verdad si se me hace una instancia interesante y divertida.", "calificacion": "6"}, {"timestamp": "7/07/2026 10:58:06", "nombre": "Vicente Rodricgo Blasquez Fuentes", "correo": "vicenteblasquezfuentes@alumno.colegiochillan.cl", "institucion": "Colegio Chillan", "grupo": "Epidemiología", "atencion": "La simulación de epidemia SIR y las ecuaciones relacionadas al SIR", "aprendizajes": "Ecuaciones SIRDerivadasLimitaciones", "dificultades": "No tuve, los profesores eran muy claros y explicativos sobre el tema", "mejora": "Explicar almenos minimamente temas no conocidos", "interes": "Si, ya que resulta interesante como los profesores nos enseñan comi las matemáticas pueden ser utilizadas en varios ramos", "calificacion": "7"}, {"timestamp": "7/07/2026 10:58:12", "nombre": "Ronald Carter", "correo": "c.ronald3249@dinabeccollege.cl", "institucion": "Dinabec College", "grupo": "Epidemiología", "atencion": "El modelo epidemiológico SIR y la interacción entre las ciencias y la matemática aplicada.", "aprendizajes": "-Predecir comportamientos.-Aplicarlas en un modelo.-Analisis de variables", "dificultades": "No.", "mejora": "Estuvo muy buena la clase.", "interes": "Si porque se aprenden cosas nuevas e interesantes.", "calificacion": "7"}, {"timestamp": "7/07/2026 10:59:18", "nombre": "Pasckal Antonella Toloza Milla", "correo": "tolozapasckal@gmail.com", "institucion": "Colegio Chillán", "grupo": "Epidemiología", "atencion": "Me pareció una clase interactiva, los profesores se complementaban muy bien entre ellos, fue una clase entretenida en la que no me costó poner atención, además la simulación que nos presentaron fue buena, me ayudó a comprender mejor el tema.", "aprendizajes": "DerivadasModelo epidemiologico SIRGraficos", "dificultades": "Solo un poco", "mejora": "Tal vez un poco más de tiempo para realizar la actividad", "interes": "Si, fue una instancia en la que aprendí, me entretuve y se sintió bastante cómodo", "calificacion": "7"}, {"timestamp": "7/07/2026 11:02:07", "nombre": "Amanda Fernández", "correo": "amandafernandezbrevis@alumnos.colegiochillan.cl", "institucion": "universidad del bio-bio", "grupo": "Epidemiología", "atencion": "la simulación y la forma en la que los profesores explican", "aprendizajes": "derivadasmodelos epidemiológicointerpretación de gráficos", "dificultades": "si, pero debido a problemas de higiene de sueño no pude tomar atención de forma optima, pero dentro de lo que alcance a tomar atención entendi bien", "mejora": "mas tiempo", "interes": "si, ya que los profesores facilitan el aprendizaje de contenidos complejos, explican bien e intentan incluir a todos", "calificacion": "7"}, {"timestamp": "7/07/2026 11:02:50", "nombre": "Moisés Alberto", "correo": "moisescruzbaeza@gmail.com", "institucion": "Colegio Chillán", "grupo": "Oncología", "atencion": "El término de derivadas", "aprendizajes": "RemisiónControlDescontrol", "dificultades": "No", "mejora": "Más energía", "interes": "Si, me parece muy entretenido", "calificacion": "7"}, {"timestamp": "7/07/2026 11:03:22", "nombre": "Benjamín Toro", "correo": "benjamintoror23@gmail.com", "institucion": "Colegio Chillán", "grupo": "Oncología", "atencion": "Las ecuaciones diferenciales", "aprendizajes": "cuantificar datos, tratamientos, y mas cosas", "dificultades": "no", "mejora": "mas participación", "interes": "si pq m gusto", "calificacion": "7"}, {"timestamp": "7/07/2026 11:30:30", "nombre": "Benjamin Astorga", "correo": "benjamin.Astorga@liceotecnicopuentenuble.cl", "institucion": "Liceo bicentenario de excelencia técnico puente ñuble", "grupo": "Oncología", "atencion": "La forma que se utilizan las matemáticas para predecir resultados y realizar simulaciones de tratamientos", "aprendizajes": "Simular situacionesPredecir resultadosDetectar variantes", "dificultades": "No, se entendio todo perfectamente", "mejora": "Interactuar más entre los estudiantes", "interes": "Si me interesaría, por que me resulta interesante los aspectos que se mezclaron, matemáticas y biológia son dos temas de mi interes, además me gusto el desarrollo que hubo durante la actividad", "calificacion": "7"}, {"timestamp": "7/07/2026 11:42:15", "nombre": "Sofía Antonia San Martin", "correo": "zofyantonia1500@gmail.com", "institucion": "Dinabec college", "grupo": "Oncología", "atencion": "Como algo cualitativo que sería una condición en una enfermedad se puede estimar gracias a un modelo matemático", "aprendizajes": "1- Como las matemáticas influyen en nuestro dia a día2- cómo se compone una ecuación diferencial3- Como la ciencias y las matemáticas se juntan", "dificultades": "No mucho ya que las explicaciones eran claras", "mejora": "No mejoraría nada solo que se mantenga así", "interes": "Si, para aprender algo nuevo relacionado con las matemáticas", "calificacion": "7"}];
+const GROUP_ORDER = ["Oncología", "Epidemiología", "Biotecnología"];
+const GROUP_NUM = {"Oncología": "01", "Epidemiología": "02", "Biotecnología": "03"};
+</script>
+<script>
+(function(){
+
+  const FIELD_DEFS = [
+    { key: 'atencion',      label: '¿Qué le llamó más la atención?' },
+    { key: 'aprendizajes',  label: 'Aprendizajes sobre matemática' },
+    { key: 'dificultades',  label: 'Dificultades' },
+    { key: 'mejora',        label: 'Aspectos de mejora' },
+    { key: 'interes',       label: 'Interés en futura edición' },
+  ];
+
+  // group responses, skipping any without a name
+  const byGroup = {};
+  GROUP_ORDER.forEach(g => byGroup[g] = []);
+  RESPONSES.forEach(r => {
+    if (!r.nombre) return;
+    if (!byGroup[r.grupo]) byGroup[r.grupo] = [];
+    byGroup[r.grupo].push(r);
+  });
+
+  const totalValid = RESPONSES.filter(r => r.nombre).length;
+  document.getElementById('totalCount').textContent = totalValid;
+
+  // meta row: quick counts per group
+  const metaRow = document.getElementById('metaRow');
+  GROUP_ORDER.forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'meta-item';
+    el.innerHTML = `<b>${byGroup[g].length}</b> ${g}`;
+    metaRow.appendChild(el);
+  });
+
+  const groupsEl = document.getElementById('groups');
+
+  function escapeHtml(str){
+    return (str || '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+  }
+
+  GROUP_ORDER.forEach(grupo => {
+    const people = byGroup[grupo];
+
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'group';
+    groupDiv.dataset.grupo = grupo;
+
+    const header = document.createElement('div');
+    header.className = 'group-header';
+    header.innerHTML = `
+      <div class="group-num">${GROUP_NUM[grupo]}</div>
+      <div class="group-title">${escapeHtml(grupo)}</div>
+      <div class="group-count">${people.length} respuesta${people.length === 1 ? '' : 's'}</div>
+      <div class="chevron"></div>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'group-body';
+
+    const bodyInner = document.createElement('div');
+    bodyInner.className = 'group-body-inner';
+    body.appendChild(bodyInner);
+
+    if (people.length === 0){
+      bodyInner.innerHTML = `<div class="empty-note">Sin respuestas registradas para este espacio.</div>`;
+    } else {
+      const list = document.createElement('div');
+      list.className = 'person-list';
+
+      people.forEach((p, idx) => {
+        const personDiv = document.createElement('div');
+        personDiv.className = 'person';
+
+        const pHeader = document.createElement('div');
+        pHeader.className = 'person-header';
+        pHeader.innerHTML = `
+          <div class="person-dot"></div>
+          <div class="person-name">${escapeHtml(p.nombre)}</div>
+          <div class="person-inst">${escapeHtml(p.institucion)}</div>
+          <div class="person-score">${escapeHtml(p.calificacion || '—')}/7</div>
+        `;
+
+        const pDetail = document.createElement('div');
+        pDetail.className = 'person-detail';
+
+        const fieldsHtml = FIELD_DEFS.map(f => {
+          const val = (p[f.key] || '').trim();
+          const emptyClass = val ? '' : ' is-empty';
+          return `
+            <div>
+              <div class="field-label">${escapeHtml(f.label)}</div>
+              <div class="field-value${emptyClass}">${val ? escapeHtml(val) : ''}</div>
+            </div>
+          `;
+        }).join('');
+
+        pDetail.innerHTML = `
+          <div class="detail-inner">
+            <div class="field-meta">
+              <span><b>Correo:</b> ${escapeHtml(p.correo || '—')}</span>
+              <span><b>Institución:</b> ${escapeHtml(p.institucion || '—')}</span>
+              <span><b>Fecha:</b> ${escapeHtml(p.timestamp || '—')}</span>
+            </div>
+            ${fieldsHtml}
+          </div>
+        `;
+
+        pHeader.addEventListener('click', () => {
+          const isOpen = personDiv.classList.contains('open');
+          // close siblings within this group (accordion behaviour)
+          list.querySelectorAll('.person.open').forEach(el => {
+            if (el !== personDiv) el.classList.remove('open');
+          });
+          personDiv.classList.toggle('open', !isOpen);
+        });
+
+        personDiv.appendChild(pHeader);
+        personDiv.appendChild(pDetail);
+        list.appendChild(personDiv);
+      });
+
+      bodyInner.appendChild(list);
+    }
+
+    header.addEventListener('click', () => {
+      groupDiv.classList.toggle('open');
+    });
+
+    groupDiv.appendChild(header);
+    groupDiv.appendChild(body);
+    groupsEl.appendChild(groupDiv);
+  });
+
+})();
+</script>
+
+</body>
+</html>
